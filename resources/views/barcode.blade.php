@@ -161,8 +161,8 @@
         <label>Title: </label>
         <input type="text" id="barcodeTitle" placeholder="Enter title for all barcodes" value="MY TITLE">
         <br><br>
-        <label>Prefix: </label>
-        <input type="text" id="prefix" value="THE " maxlength="10">
+        <label>Prefix (optional): </label>
+        <input type="text" id="prefix" value="" maxlength="10" placeholder="Optional">
         &nbsp;&nbsp;
         <label>Start Number: </label>
         <input type="number" id="startNum" min="1" value="1">
@@ -192,6 +192,14 @@
         return s.substr(s.length - size);
     }
 
+    function formatBarcodeCode(prefix, paddedNumber) {
+        return prefix ? prefix + paddedNumber : paddedNumber;
+    }
+
+    function formatBarcodeLabel(prefix, paddedNumber) {
+        return prefix ? prefix + " " + paddedNumber : paddedNumber;
+    }
+
     function generateBarcodes() {
         const container = document.getElementById("barcodes");
         container.innerHTML = "";
@@ -203,14 +211,16 @@
         const end = parseInt(document.getElementById("endNum").value);
         const padLength = parseInt(document.getElementById("padLength").value);
 
-        if (!title || !prefix || isNaN(start) || isNaN(end) || isNaN(padLength) ||
-            start < 1 || end < start || (end - start > 5000) || padLength < 1) {
+        if (!title || isNaN(start) || isNaN(end) || isNaN(padLength) ||
+            start < 1 || end < start || (end - start + 1 > 5000) || padLength < 1) {
             alert("Please enter valid values (Max 5000 items).");
             return;
         }
 
         for (let i = start; i <= end; i++) {
-            const code = prefix + padNumber(i, padLength);
+            const paddedNumber = padNumber(i, padLength);
+            const code = formatBarcodeCode(prefix, paddedNumber);
+            const label = formatBarcodeLabel(prefix, paddedNumber);
 
             const div = document.createElement("div");
             div.className = "barcode-container";
@@ -232,7 +242,7 @@
 
             const codeLabel = document.createElement("div");
             codeLabel.className = "barcode-code";
-            codeLabel.innerText = prefix + " " + padNumber(i, padLength);
+            codeLabel.innerText = label;
             div.appendChild(codeLabel);
 
             container.appendChild(div);
@@ -264,6 +274,12 @@
         const end = parseInt(document.getElementById("endNum").value);
         const padLength = parseInt(document.getElementById("padLength").value);
         const title = document.getElementById("barcodeTitle").value.trim();
+
+        if (!title || isNaN(start) || isNaN(end) || isNaN(padLength) ||
+            start < 1 || end < start || (end - start + 1 > 5000) || padLength < 1) {
+            alert("Please enter valid values (Max 5000 items).");
+            return;
+        }
 
         // Layout constants
         const pageWidth = 210;
@@ -319,7 +335,9 @@
                     if (currentIndex >= totalLabels) break;
 
                     const codeNumber = start + currentIndex;
-                    const code = prefix + padNumber(codeNumber, padLength);
+                    const paddedNumber = padNumber(codeNumber, padLength);
+                    const code = formatBarcodeCode(prefix, paddedNumber);
+                    const label = formatBarcodeLabel(prefix, paddedNumber);
 
                     // Calculate top-left position of the label
                     const x = marginLeft + col * (labelWidth + gapCol);
@@ -348,7 +366,7 @@
                     // Draw the barcode number text below the barcode image
                     pdf.setFontSize(6);
                     // pdf.text(code, barcodeX, barcodeY + barcodeHeight + 3);  // 3 mm below barcode
-                    pdf.text(prefix + " " + padNumber(codeNumber, padLength), barcodeX, barcodeY + barcodeHeight + 3);
+                    pdf.text(label, barcodeX, barcodeY + barcodeHeight + 3);
 
 
                     currentIndex++;
