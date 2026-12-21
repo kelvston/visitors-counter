@@ -165,10 +165,10 @@
         <input type="text" id="prefix" value="" maxlength="10" placeholder="Optional">
         &nbsp;&nbsp;
         <label>Start Number: </label>
-        <input type="number" id="startNum" min="1" value="1">
+        <input type="text" id="startNum" inputmode="numeric" pattern="[0-9]+" value="1">
         &nbsp;&nbsp;
         <label>End Number: </label>
-        <input type="number" id="endNum" min="1" value="10">
+        <input type="text" id="endNum" inputmode="numeric" pattern="[0-9]+" value="10">
         &nbsp;&nbsp;
         <label>Padded Length: </label>
         <input type="number" id="padLength" min="1" value="4">
@@ -188,8 +188,27 @@
 
 <script>
     function padNumber(num, size) {
-        let s = "0000000000" + num;
-        return s.substr(s.length - size);
+        return String(num).padStart(size, "0");
+    }
+
+    function getRangeValues() {
+        const startRaw = document.getElementById("startNum").value.trim();
+        const endRaw = document.getElementById("endNum").value.trim();
+        const requestedPadLength = parseInt(document.getElementById("padLength").value, 10);
+
+        if (!/^\d+$/.test(startRaw) || !/^\d+$/.test(endRaw)) {
+            return null;
+        }
+
+        const start = parseInt(startRaw, 10);
+        const end = parseInt(endRaw, 10);
+        const padLength = Math.max(
+            Number.isInteger(requestedPadLength) ? requestedPadLength : 1,
+            startRaw.length,
+            endRaw.length
+        );
+
+        return { start, end, padLength };
     }
 
     function formatBarcodeCode(prefix, paddedNumber) {
@@ -207,11 +226,16 @@
 
         const title = document.getElementById("barcodeTitle").value.trim();
         const prefix = document.getElementById("prefix").value.trim().toUpperCase();
-        const start = parseInt(document.getElementById("startNum").value);
-        const end = parseInt(document.getElementById("endNum").value);
-        const padLength = parseInt(document.getElementById("padLength").value);
+        const range = getRangeValues();
 
-        if (!title || isNaN(start) || isNaN(end) || isNaN(padLength) ||
+        if (!title || !range) {
+            alert("Please enter valid values (Max 5000 items).");
+            return;
+        }
+
+        const { start, end, padLength } = range;
+
+        if (isNaN(start) || isNaN(end) ||
             start < 1 || end < start || (end - start + 1 > 5000) || padLength < 1) {
             alert("Please enter valid values (Max 5000 items).");
             return;
@@ -270,12 +294,17 @@
         });
 
         const prefix = document.getElementById("prefix").value.trim().toUpperCase();
-        const start = parseInt(document.getElementById("startNum").value);
-        const end = parseInt(document.getElementById("endNum").value);
-        const padLength = parseInt(document.getElementById("padLength").value);
+        const range = getRangeValues();
         const title = document.getElementById("barcodeTitle").value.trim();
 
-        if (!title || isNaN(start) || isNaN(end) || isNaN(padLength) ||
+        if (!title || !range) {
+            alert("Please enter valid values (Max 5000 items).");
+            return;
+        }
+
+        const { start, end, padLength } = range;
+
+        if (isNaN(start) || isNaN(end) ||
             start < 1 || end < start || (end - start + 1 > 5000) || padLength < 1) {
             alert("Please enter valid values (Max 5000 items).");
             return;
@@ -304,8 +333,7 @@
 
         // Helper to pad number
         function padNumber(num, size) {
-            let s = "0000000000" + num;
-            return s.substr(s.length - size);
+            return String(num).padStart(size, "0");
         }
 
         // Create barcode canvas for code
